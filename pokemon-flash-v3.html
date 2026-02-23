@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pokémon Grammar Flashcards</title>
+<style>
+  body { 
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+    background-color: #2b2b2b; 
+    display: flex; 
+    flex-direction: column; 
+    align-items: center; 
+    justify-content: center; 
+    height: 100vh; 
+    margin: 0; 
+  }
+
+  .flashcard-container { 
+    perspective: 1000px; 
+    width: 350px; 
+    height: 480px; 
+    margin-bottom: 25px; 
+  }
+
+  .flashcard { 
+    width: 100%; 
+    height: 100%; 
+    transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1); 
+    transform-style: preserve-3d; 
+    cursor: pointer; 
+    position: relative; 
+  }
+
+  .flashcard.is-flipped { 
+    transform: rotateY(180deg); 
+  }
+
+  .card-face { 
+    position: absolute; 
+    width: 100%; 
+    height: 100%; 
+    backface-visibility: hidden; 
+    border-radius: 20px; 
+    box-shadow: 0 8px 16px rgba(0,0,0,0.4); 
+    display: flex; 
+    flex-direction: column; 
+    box-sizing: border-box; 
+  }
+
+  /* Pokéball style front */
+  .card-front { 
+    justify-content: center; 
+    align-items: center; 
+    background: linear-gradient(to bottom, #ee1515 50%, #f0f0f0 50%); 
+    border: 8px solid #222; 
+    overflow: hidden; 
+  }
+
+  /* The shiny foil animation */
+  .card-front::after {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: linear-gradient(
+      to bottom right,
+      rgba(255, 255, 255, 0) 40%,
+      rgba(255, 255, 255, 0.5) 50%,
+      rgba(255, 255, 255, 0) 60%
+    );
+    z-index: 3;
+    pointer-events: none;
+    animation: shimmer 3.5s infinite;
+  }
+
+  @keyframes shimmer {
+    0% { transform: rotate(30deg) translate(-100%, -100%); }
+    20% { transform: rotate(30deg) translate(100%, 100%); }
+    100% { transform: rotate(30deg) translate(100%, 100%); } 
+  }
+
+  /* The black line across the Pokéball */
+  .card-front::before {
+    content: '';
+    position: absolute;
+    width: 100%;
+    height: 16px;
+    background-color: #222;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 1;
+  }
+
+  .card-front-text { 
+    background: white; 
+    padding: 15px 30px; 
+    border-radius: 50px; 
+    font-size: 2.2em; 
+    font-weight: 900; 
+    color: #222;
+    border: 12px solid #222; 
+    z-index: 2; 
+    text-align: center; 
+    box-shadow: inset 0 0 10px rgba(0,0,0,0.2);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+  }
+
+  .card-back { 
+    transform: rotateY(180deg); 
+    background-color: #fafafa; 
+    border: 8px solid #ffcb05; /* Pokémon Yellow */
+    padding: 25px;
+    overflow-y: auto;
+  }
+
+  .card-back h3 { 
+    margin-top: 0; 
+    color: #3b4cca; /* Pokémon Blue */
+    border-bottom: 3px solid #ffcb05; 
+    padding-bottom: 10px;
+    font-size: 1.8em;
+    text-transform: uppercase;
+    text-align: center;
+  }
+
+  .card-back p { 
+    line-height: 1.5; 
+    margin: 12px 0; 
+    font-size: 1.05em;
+    color: #333;
+  }
+
+  .card-back ul {
+    margin: 5px 0 0 0;
+    padding-left: 20px;
+  }
+
+  .card-back li {
+    margin-bottom: 5px;
+  }
+
+  .example { 
+    background: #eef1ff; 
+    padding: 15px; 
+    border-radius: 10px; 
+    margin: 15px 0; 
+    border-left: 5px solid #3b4cca; 
+  }
+
+  .sentence { 
+    background: #fff4f4; 
+    padding: 15px; 
+    border-radius: 10px; 
+    border-left: 5px solid #ee1515; 
+  }
+
+  .controls { 
+    display: flex; 
+    gap: 20px; 
+    align-items: center;
+    margin-bottom: 15px;
+  }
+
+  .extra-controls {
+    display: flex;
+    justify-content: center;
+  }
+
+  .counter {
+    color: white;
+    font-weight: bold;
+    font-size: 1.2em;
+    min-width: 60px;
+    text-align: center;
+  }
+
+  button { 
+    padding: 12px 25px; 
+    font-size: 1.1em; 
+    font-weight: bold;
+    cursor: pointer; 
+    background-color: #ffcb05; 
+    color: #222; 
+    border: 3px solid #222; 
+    border-radius: 8px; 
+    transition: all 0.2s ease; 
+  }
+
+  button:hover { 
+    background-color: #fce277; 
+    transform: translateY(-2px);
+  }
+
+  button:active {
+    transform: translateY(1px);
+  }
+
+  /* Specific style for the shuffle button */
+  #shuffle-btn {
+    background-color: #3b4cca;
+    color: white;
+    border-color: #222;
+  }
+
+  #shuffle-btn:hover {
+    background-color: #4f60e6;
+  }
+</style>
+</head>
+<body>
+
+<div class="flashcard-container">
+  <div class="flashcard" id="flashcard" onclick="flipCard()">
+    <div class="card-face card-front" id="card-front">
+      <div class="card-front-text" id="front-text">Noun</div>
+    </div>
+    <div class="card-face card-back" id="card-back">
+      </div>
+  </div>
+</div>
+
+<div class="controls">
+  <button onclick="prevCard()">&#8592; Prev</button>
+  <div class="counter" id="counter">1 / 10</div>
+  <button onclick="nextCard()">Next &#8594;</button>
+</div>
+
+<div class="extra-controls">
+  <button id="shuffle-btn" onclick="shuffleDeck()">Shuffle &#128256;</button>
+</div>
+
+<script>
+  let cards = [
+    {
+      title: "Noun",
+      definition: "A person, place, thing, or idea.",
+      examples: "<ul><li><b>Person/Creature:</b> Ash, Pikachu</li><li><b>Place:</b> Pokémon Gym, Kanto Region</li><li><b>Thing:</b> Poké Ball, Potion</li></ul>",
+      sentence: "<b>Pikachu</b> loves to eat <b>apples</b> in the <b>forest</b>."
+    },
+    {
+      title: "Verb",
+      definition: "A word that describes an action, occurrence, or state of being.",
+      examples: "<ul><li><b>Action:</b> battle, evolve, catch</li><li><b>Movement:</b> fly, swim, run</li><li><b>State of Being:</b> is, was</li></ul>",
+      sentence: "Charizard <b>flies</b> through the sky to <b>battle</b> its rival."
+    },
+    {
+      title: "Adjective",
+      definition: "A word that describes or modifies a noun or pronoun.",
+      examples: "<ul><li><b>Appearance:</b> shiny, giant, red</li><li><b>Quality:</b> powerful, fast, sleepy</li><li><b>Quantity:</b> many, three</li></ul>",
+      sentence: "The <b>shiny</b> Gyarados used a <b>powerful</b> attack."
+    },
+    {
+      title: "Adverb",
+      definition: "A word that describes a verb, adjective, or another adverb (often telling how, when, where, or to what extent).",
+      examples: "<ul><li><b>How:</b> quickly, bravely, stealthily</li><li><b>When:</b> suddenly, always, never</li><li><b>To what extent:</b> very, quite</li></ul>",
+      sentence: "Snorlax <b>suddenly</b> fell asleep and snored <b>loudly</b>."
+    },
+    {
+      title: "Pronoun",
+      definition: "A word used in place of a noun to avoid repeating the noun.",
+      examples: "<ul><li><b>Subjective:</b> he, she, it, they</li><li><b>Objective:</b> him, her, them, us</li><li><b>Possessive:</b> his, hers, theirs</li></ul>",
+      sentence: "Ash threw the Poké Ball, and <b>it</b> caught the wild Pidgey."
+    },
+    {
+      title: "Preposition",
+      definition: "A word that shows direction, location, or time, connecting a noun or pronoun to the rest of the sentence.",
+      examples: "<ul><li><b>Location:</b> inside, under, behind</li><li><b>Direction:</b> toward, through, over</li><li><b>Time:</b> before, during, after</li></ul>",
+      sentence: "The Diglett hid <b>under</b> the ground <b>during</b> the fierce sandstorm."
+    },
+    {
+      title: "Conjunction",
+      definition: "A word that connects words, phrases, or clauses together.",
+      examples: "<ul><li><b>Coordinating:</b> for, and, nor, but, or, yet, so</li><li><b>Subordinating:</b> because, although, since</li></ul>",
+      sentence: "Misty wanted to keep exploring, <b>but</b> her Togepi was getting tired."
+    },
+    {
+      title: "Interjection",
+      definition: "A word or phrase that expresses strong emotion or sudden surprise.",
+      examples: "<ul><li><b>Excitement:</b> Yay, Pika, Awesome</li><li><b>Surprise:</b> Wow, Oh, Whoa</li><li><b>Dismay:</b> Yikes, Oops</li></ul>",
+      sentence: "<b>Wow!</b> That Thunderbolt was a super effective move!"
+    },
+    {
+      title: "Capitalization",
+      definition: "Using a big letter for the first letter of a word, like for names and the beginning of sentences.",
+      examples: "<ul><li><b>Names:</b> Ash, Brock, Eevee</li><li><b>Places:</b> Pallet Town, Johto</li><li><b>Starts of Sentences:</b> The...</li></ul>",
+      sentence: "<b>O</b>n Tuesday, <b>A</b>sh visited <b>P</b>rofessor <b>O</b>ak in <b>K</b>anto."
+    },
+    {
+      title: "Punctuation",
+      definition: "Marks used in writing to separate sentences and make the meaning clear.",
+      examples: "<ul><li><b>Period (.):</b> Ends a statement.</li><li><b>Question Mark (?):</b> Ends a question.</li><li><b>Exclamation (!):</b> Shows strong feeling.</li><li><b>Comma (,):</b> Indicates a pause.</li></ul>",
+      sentence: "<b>\"</b>Did you catch that Eevee<b>?\"</b> asked Dawn<b>.</b> <b>\"</b>Yes<b>,</b> I did<b>!\"</b>"
+    }
+  ];
+
+  let currentIndex = 0;
+  const flashcardElement = document.getElementById('flashcard');
+
+  function updateCard() {
+    const card = cards[currentIndex];
+    document.getElementById('front-text').innerText = card.title;
+    
+    document.getElementById('card-back').innerHTML = `
+      <h3>${card.title}</h3>
+      <p><strong>Definition:</strong> ${card.definition}</p>
+      <div class="example">
+        <strong>Pokémon Example:</strong>
+        ${card.examples}
+      </div>
+      <div class="sentence">
+        <strong>Sentence:</strong> <i>${card.sentence}</i>
+      </div>
+    `;
+    
+    document.getElementById('counter').innerText = `${currentIndex + 1} / ${cards.length}`;
+  }
+
+  function flipCard() {
+    flashcardElement.classList.toggle('is-flipped');
+  }
+
+  function changeCard(direction) {
+    if (flashcardElement.classList.contains('is-flipped')) {
+      flashcardElement.classList.remove('is-flipped');
+      setTimeout(() => {
+        applyChange(direction);
+      }, 300); 
+    } else {
+      applyChange(direction);
+    }
+  }
+
+  function applyChange(direction) {
+    if (direction === 'next') {
+      currentIndex = (currentIndex + 1) % cards.length;
+    } else {
+      currentIndex = (currentIndex - 1 + cards.length) % cards.length;
+    }
+    updateCard();
+  }
+
+  function nextCard() {
+    changeCard('next');
+  }
+
+  function prevCard() {
+    changeCard('prev');
+  }
+
+  function shuffleDeck() {
+    // If the card is flipped, flip it over before shuffling
+    if (flashcardElement.classList.contains('is-flipped')) {
+      flashcardElement.classList.remove('is-flipped');
+      setTimeout(() => {
+        performShuffle();
+      }, 300);
+    } else {
+      performShuffle();
+    }
+  }
+
+  function performShuffle() {
+    // Fisher-Yates shuffle algorithm
+    for (let i = cards.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [cards[i], cards[j]] = [cards[j], cards[i]];
+    }
+    currentIndex = 0; // Reset to the first card in the newly shuffled deck
+    updateCard();
+  }
+
+  // Initialize the first card
+  updateCard();
+</script>
+</body>
+</html>
