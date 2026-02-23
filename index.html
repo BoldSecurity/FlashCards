@@ -893,6 +893,7 @@ const grammarCards = [
     color: "#A8A878",
     type: "Normal",
     definition: "A word that names a person, place, thing, or idea. Meowth, Pallet Town, and Poke Ball are all nouns!",
+    quizHint: "This type of word names a person, place, thing, or idea. Meowth, Pallet Town, and Poke Ball are examples!",
     example: "The <b>Meowth</b> found a <b>coin</b> on the <b>ground</b>.",
     sentences: [
       { text: "The {Meowth} searched for coins in the tall grass.", answer: "Noun" },
@@ -909,6 +910,7 @@ const grammarCards = [
     color: "#F8D030",
     type: "Electric",
     definition: "A word that shows action or a state of being. When Pikachu zaps or runs, those are verbs!",
+    quizHint: "This type of word shows action or a state of being. Think: zap, run, learn, catch!",
     example: "Pikachu <b>zaps</b> enemies and <b>runs</b> super fast!",
     sentences: [
       { text: "Pikachu {zapped} the enemy with a thunderbolt.", answer: "Verb" },
@@ -925,6 +927,7 @@ const grammarCards = [
     color: "#F08030",
     type: "Fire",
     definition: "A word that describes a noun (tells what kind, how many, or which one). A fiery Charmander! Fiery is the adjective.",
+    quizHint: "This type of word describes a naming word — it tells what kind, how many, or which one. Think: fiery, shiny, tiny!",
     example: "The <b>fiery</b> Charmander has a <b>bright</b> tail flame.",
     sentences: [
       { text: "The {fiery} Charmander lit up the dark cave.", answer: "Adjective" },
@@ -941,6 +944,7 @@ const grammarCards = [
     color: "#A890F0",
     type: "Flying",
     definition: "A word that describes a verb, adjective, or another adverb (tells how, when, where, or how much). Pidgey flew quickly \u2014 quickly is the adverb!",
+    quizHint: "This type of word describes an action word — it tells how, when, where, or how much. Think: quickly, bravely, silently!",
     example: "Pidgey flew <b>quickly</b> across the <b>tall</b> grass.",
     sentences: [
       { text: "Pidgey flew {quickly} over the treetops.", answer: "Adverb" },
@@ -957,6 +961,7 @@ const grammarCards = [
     color: "#6890F0",
     type: "Water",
     definition: "A word that takes the place of a noun. Instead of saying Squirtle over and over, we can say he or it!",
+    quizHint: "This type of word takes the place of a naming word. Instead of saying Squirtle over and over, we use one of these! Think: he, she, it, they!",
     example: "Squirtle loves water. <b>He</b> splashes <b>it</b> everywhere!",
     sentences: [
       { text: "{He} chose Squirtle as his first partner.", answer: "Pronoun" },
@@ -973,6 +978,7 @@ const grammarCards = [
     color: "#78C850",
     type: "Grass",
     definition: "A word that connects words, phrases, or sentences together. Bulbasaur and Charmander \u2014 and is the conjunction!",
+    quizHint: "This type of word connects words, phrases, or sentences together. Think: and, but, or, so!",
     example: "Bulbasaur <b>and</b> Charmander are different <b>but</b> still friends.",
     sentences: [
       { text: "Bulbasaur {and} Squirtle trained together.", answer: "Conjunction" },
@@ -989,6 +995,7 @@ const grammarCards = [
     color: "#A040A0",
     type: "Poison",
     definition: "A word that shows the relationship between a noun and another word (often tells where or when). Zubat flew through the cave \u2014 through is the preposition!",
+    quizHint: "This type of word shows the relationship between a naming word and another word — it often tells where or when. Think: through, behind, above, beside!",
     example: "Zubat flew <b>through</b> the cave <b>above</b> our heads.",
     sentences: [
       { text: "Zubat flew {through} the dark cave.", answer: "Preposition" },
@@ -1005,6 +1012,7 @@ const grammarCards = [
     color: "#EE99AC",
     type: "Fairy",
     definition: "A word or phrase that expresses strong feeling or surprise. It often stands alone with an exclamation mark! Like: Wow! A wild Jigglypuff!",
+    quizHint: "This type of word expresses strong feeling or surprise. It often stands alone with an exclamation mark! Think: Wow! Ouch! Hooray!",
     example: "<b>Wow!</b> A wild Jigglypuff appeared! <b>Oh no!</b> It used Sing!",
     sentences: [
       { text: "{Wow!} A wild Jigglypuff appeared!", answer: "Interjection" },
@@ -1021,6 +1029,7 @@ const grammarCards = [
     color: "#F85888",
     type: "Psychic",
     definition: "A small word (a, an, the) that comes before a noun to tell if it is specific or general. I caught a Pikachu near the forest.",
+    quizHint: "This is a small word (there are only three of them!) that comes before a naming word to tell if it is specific or general. Think: a, an, the!",
     example: "I saw <b>a</b> Pikachu near <b>the</b> forest behind <b>an</b> old tree.",
     sentences: [
       { text: "I found {a} Poke Ball on the ground.", answer: "Article" },
@@ -1309,15 +1318,14 @@ function renderQuizCard() {
   const navButtons = document.getElementById('navButtons');
   navButtons.style.display = 'none';
 
-  // Show definition, guess the term
+  // Show quiz hint (without naming the answer), no example
   cardArea.innerHTML = `
     <div class="card-container" style="cursor:default;">
       <div class="card-inner">
         <div class="card-front" style="border-color:${card.color};">
-          <div class="card-type-badge" style="background:${card.color};">${card.type}</div>
           <div class="card-pokemon">${pokemonImg(card)}</div>
-          <div class="card-definition" style="font-size:1.05rem; margin-top:10px;">${card.definition}</div>
-          <div class="card-hint" style="margin-top:8px;">Example: ${card.example}</div>
+          <div class="card-definition" style="font-size:1.05rem; margin-top:10px;">${card.quizHint}</div>
+          <div class="card-hint" style="margin-top:8px;">What grammar type is this?</div>
         </div>
       </div>
     </div>
